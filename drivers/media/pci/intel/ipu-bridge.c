@@ -587,6 +587,14 @@ static void ipu_bridge_instantiate_vcm_work(struct work_struct *work)
 	 */
 	vcm_client = i2c_acpi_new_device_by_fwnode(acpi_fwnode_handle(adev),
 						   1, &data->board_info);
+	if (IS_ERR(vcm_client) && PTR_ERR(vcm_client) == -EADDRNOTAVAIL &&
+	    !strcmp(data->board_info.type, "wv517")) {
+		struct i2c_client *sensor_client = to_i2c_client(data->sensor);
+
+		data->board_info.addr = 0x0c;
+		vcm_client = i2c_new_client_device(sensor_client->adapter,
+						   &data->board_info);
+	}
 	if (IS_ERR(vcm_client)) {
 		dev_err(data->sensor, "Error instantiating VCM client: %ld\n",
 			PTR_ERR(vcm_client));
