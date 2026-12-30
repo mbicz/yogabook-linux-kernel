@@ -1982,6 +1982,8 @@ static int ov8858_runtime_suspend(struct device *dev)
 }
 
 static const struct dev_pm_ops ov8858_pm_ops = {
+	SET_SYSTEM_SLEEP_PM_OPS(pm_runtime_force_suspend,
+				pm_runtime_force_resume)
 	SET_RUNTIME_PM_OPS(ov8858_runtime_suspend,
 			   ov8858_runtime_resume, NULL)
 };
